@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff; --text-primary: #111827; --text-secondary: #4b5563;
+            --accent: #95C11E; /* Changed from blue to green */
+            --card-bg: rgba(255, 255, 255, 0.7); --border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #111827; --text-primary: #f9fafb; --text-secondary: #9ca3af;
+            --accent: #ACE022; /* Lighter green for dark mode */
+            --card-bg: rgba(31, 41, 55, 0.5); --border-color: rgba(255,255,255,0.1);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); transition: all 0.3s ease; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+        .glass-card { background-color: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-color); }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <header class="sticky top-0 z-50 glass-card">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-bold" style="color: var(--accent);">HealthyOne</a>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="chatbot.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">AI Assistant</a>
+                <a href="image_analysis.html" class="font-bold" style="color: var(--accent);">Image Analysis</a>
+                <a href="dashboard.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Dashboard</a>
+                <div class="theme-switch-wrapper flex items-center">
+                    <span class="text-sm mr-2" style="color: var(--text-secondary);">☀️</span>
+                    <label class="theme-switch"><input type="checkbox" id="theme-toggle"><span class="slider round"></span></label>
+                    <span class="text-sm ml-2" style="color: var(--text-secondary);">🌙</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12 relative z-10">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center" data-aos="fade-up">
+                <h2 class="text-4xl font-extrabold">AI Image Analysis</h2>
+                <p class="mt-4 text-lg" style="color: var(--text-secondary);">Upload a photo of a skin condition, prescription, or X-ray report for an AI-powered analysis. This is a demonstration and not a medical diagnosis.</p>
+            </div>
+
+            <div class="mt-12 glass-card p-8 rounded-2xl" data-aos="fade-up" data-aos-delay="100">
+                <div>
+                    <label for="image-upload" class="block text-sm font-medium mb-2">Upload Image File</label>
+                    <div class="mt-2 flex justify-center rounded-lg border border-dashed px-6 py-10" style="border-color: var(--border-color);">
+                        <div class="text-center">
+                            <div id="image-preview-container" class="hidden mb-4">
+                                <img id="image-preview" src="#" alt="Image preview" class="mx-auto h-48 rounded-lg object-contain"/>
+                            </div>
+                            <svg id="upload-icon" class="mx-auto h-12 w-12" style="color: var(--text-secondary);" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                            <div id="upload-text" class="mt-4 flex text-sm leading-6" style="color: var(--text-secondary);">
+                                <label for="image-upload-input" class="relative cursor-pointer rounded-md font-semibold focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2" style="color: var(--accent);">
+                                    <span>Upload a file</span>
+                                    <input id="image-upload-input" name="image-upload" type="file" class="sr-only" accept="image/*">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs leading-5" style="color: var(--text-secondary);">PNG, JPG, GIF up to 10MB</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button id="analyze-btn" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-full shadow-sm text-lg font-medium text-white transition-colors" style="background-color: var(--accent);">Analyze Image</button>
+                </div>
+            </div>
+
+            <div id="results-container" class="mt-12 glass-card p-8 rounded-2xl hidden" data-aos="fade-up">
+                <h3 class="text-2xl font-bold">Analysis Results</h3>
+                <div id="analysis-text" class="mt-4 prose" style="color: var(--text-primary);"></div>
+            </div>
+        </div>
+    </main>
+    <footer class="text-center py-10" style="color: var(--text-secondary);">
+        <p>MHR</p>
+    </footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- THEME LOGIC ---
+        const themeToggle = document.getElementById('theme-toggle');
+        function setTheme(theme) { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); if(themeToggle) themeToggle.checked = theme === 'dark'; }
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light'));
+        if (themeToggle) themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
+
+        // --- AOS INIT ---
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // --- IMAGE ANALYSIS LOGIC ---
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const imageUploadInput = document.getElementById('image-upload-input');
+        const resultsContainer = document.getElementById('results-container');
+        const analysisText = document.getElementById('analysis-text');
+        const imagePreview = document.getElementById('image-preview');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const uploadIcon = document.getElementById('upload-icon');
+        const uploadText = document.getElementById('upload-text');
+        
+        let selectedFile = null;
+
+        imageUploadInput.addEventListener('change', (event) => {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreviewContainer.classList.remove('hidden');
+                    uploadIcon.classList.add('hidden');
+                    uploadText.classList.add('hidden');
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        });
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                alert('Please select an image file first.');
+                return;
+            }
+
+            resultsContainer.classList.remove('hidden');
+            analysisText.innerHTML = '<p>Analyzing... This may take a moment.</p>';
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = 'Processing...';
+
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+
+            try {
+                const response = await fetch('http://localhost:5000/analyze_image', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.analysis) {
+                    analysisText.textContent = data.analysis;
+                } else {
+                    analysisText.textContent = data.error || 'An unknown error occurred.';
+                }
+
+            } catch (error) {
+                analysisText.textContent = 'An error occurred while connecting to the server. Please ensure it is running.';
+                console.error('Fetch error:', error);
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze Image';
+            }
+        });
+    });
+</script>
+</body>
+</html>

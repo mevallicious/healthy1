@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Health Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style> body { font-family: 'Inter', sans-serif; } @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap'); </style>
+</head>
+<body class="bg-gray-100">
+    <header class="bg-white shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-600">Health Dashboard</h1>
+            <a href="/index.html" class="font-semibold text-gray-600 hover:text-blue-600">← Home</a>
+        </nav>
+    </header>
+    <main class="container mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1 space-y-8">
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Enter Today's Vitals</h3>
+                <div class="space-y-4">
+                    <input id="bp" type="number" placeholder="Blood Pressure (Systolic)" class="w-full p-2 border rounded">
+                    <input id="sugar" type="number" placeholder="Blood Sugar (mg/dL)" class="w-full p-2 border rounded">
+                    <input id="heartRate" type="number" placeholder="Heart Rate (bpm)" class="w-full p-2 border rounded">
+                    <button id="calculate-btn" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">Calculate & Save</button>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Your Daily Health Score</h3>
+                <p id="score-text" class="text-6xl font-bold text-green-500">--</p>
+                <p id="risk-text" class="text-lg font-semibold text-gray-600 mt-2">Enter data to see score</p>
+                <p class="text-xs text-gray-400 mt-4">⚠️ This score is for demonstration purposes only and is not medical advice.</p>
+            </div>
+        </div>
+        <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">Your Health Trends</h3>
+            <canvas id="vitalsChart"></canvas>
+        </div>
+    </main>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('vitalsChart').getContext('2d');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const scoreText = document.getElementById('score-text');
+    const riskText = document.getElementById('risk-text');
+    let healthData = JSON.parse(localStorage.getItem('healthData')) || { labels: [], bp: [], sugar: [], heartRate: [] };
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: healthData.labels,
+            datasets: [
+                { label: 'Blood Pressure', data: healthData.bp, borderColor: 'rgb(255, 99, 132)', tension: 0.1 },
+                { label: 'Blood Sugar', data: healthData.sugar, borderColor: 'rgb(54, 162, 235)', tension: 0.1 },
+                { label: 'Heart Rate', data: healthData.heartRate, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }
+            ]
+        }
+    });
+    function updateChart() { chart.data.labels = healthData.labels; chart.data.datasets.forEach((ds, i) => ds.data = [healthData.bp, healthData.sugar, healthData.heartRate][i]); chart.update(); localStorage.setItem('healthData', JSON.stringify(healthData)); }
+    calculateBtn.addEventListener('click', () => {
+        const bp = parseInt(document.getElementById('bp').value) || 0;
+        const sugar = parseInt(document.getElementById('sugar').value) || 0;
+        const hr = parseInt(document.getElementById('heartRate').value) || 0;
+        if (bp === 0 || sugar === 0 || hr === 0) { alert('Please enter all three values.'); return; }
+        let score = 100;
+        if (bp > 130 || bp < 100) score -= 25;
+        if (sugar > 140 || sugar < 80) score -= 25;
+        if (hr > 100 || hr < 60) score -= 25;
+        score = Math.max(0, score);
+        scoreText.textContent = score;
+        if (score >= 75) { riskText.textContent = "Low Risk Profile"; scoreText.style.color = 'green'; }
+        else if (score >= 50) { riskText.textContent = "Moderate Risk Profile"; scoreText.style.color = 'orange'; }
+        else { riskText.textContent = "High Risk Profile"; scoreText.style.color = 'red'; }
+        healthData.labels.push(new Date().toLocaleDateString());
+        healthData.bp.push(bp);
+        healthData.sugar.push(sugar);
+        healthData.heartRate.push(hr);
+        updateChart();
+    });
+    updateChart();
+});
+</script>
+</body>
+</html>

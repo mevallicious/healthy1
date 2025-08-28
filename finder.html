@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor & Hospital Finder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff; --text-primary: #111827; --text-secondary: #4b5563;
+            --accent: #95C11E; /* Changed from blue to green */
+            --card-bg: rgba(255, 255, 255, 0.7); --border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #111827; --text-primary: #f9fafb; --text-secondary: #9ca3af;
+            --accent: #ACE022; /* Lighter green for dark mode */
+            --card-bg: rgba(31, 41, 55, 0.5); --border-color: rgba(255,255,255,0.1);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); transition: all 0.3s ease; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+        .glass-card { background-color: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-color); }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <header class="sticky top-0 z-50 glass-card">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-bold" style="color: var(--accent);">HealthyOne</a>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="chatbot.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">AI Assistant</a>
+                <a href="image_analysis.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Image Analysis</a>
+                <a href="dashboard.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Dashboard</a>
+                <a href="finder.html" class="font-bold" style="color: var(--accent);">Doctor Finder</a>
+                <div class="theme-switch-wrapper flex items-center">
+                    <span class="text-sm mr-2" style="color: var(--text-secondary);">☀️</span>
+                    <label class="theme-switch"><input type="checkbox" id="theme-toggle"><span class="slider round"></span></label>
+                    <span class="text-sm ml-2" style="color: var(--text-secondary);">🌙</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div data-aos="fade-up">
+                <h2 class="text-4xl font-extrabold">Find Medical Help Near You</h2>
+                <p class="mt-4 text-lg" style="color: var(--text-secondary);">
+                    Use your current location to get instant links to find the nearest doctors and hospitals on Google Maps.
+                </p>
+            </div>
+
+            <div class="mt-12 glass-card p-8 rounded-2xl" data-aos="fade-up" data-aos-delay="100">
+                <button id="find-btn" class="w-full text-white px-8 py-4 rounded-lg font-bold text-xl transition-transform duration-300 hover:scale-105" style="background-color: var(--accent);">
+                    Get My Location & Find Help
+                </button>
+                <p id="status-text" class="mt-4 text-sm" style="color: var(--text-secondary);">Your location will only be used to generate search links.</p>
+
+                <div id="links-container" class="mt-8 space-y-4 hidden">
+                    <a id="doctors-link" href="#" target="_blank" class="block p-4 rounded-lg shadow font-semibold text-lg transition-transform hover:scale-105" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+                        Search for Doctors Near Me
+                    </a>
+                    <a id="hospitals-link" href="#" target="_blank" class="block p-4 rounded-lg shadow font-semibold text-lg transition-transform hover:scale-105" style="background-color: var(--card-bg); border: 1px solid var(--border-color);">
+                        Search for Hospitals Near Me
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="text-center py-10" style="color: var(--text-secondary);">
+        <p>MHR</p>
+    </footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- THEME LOGIC ---
+        const themeToggle = document.getElementById('theme-toggle');
+        function setTheme(theme) { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); if(themeToggle) themeToggle.checked = theme === 'dark'; }
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light'));
+        if (themeToggle) themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
+
+        // --- AOS INIT ---
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // --- FINDER LOGIC ---
+        const findBtn = document.getElementById('find-btn');
+        const linksContainer = document.getElementById('links-container');
+        const statusText = document.getElementById('status-text');
+        const doctorsLink = document.getElementById('doctors-link');
+        const hospitalsLink = document.getElementById('hospitals-link');
+
+        findBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                statusText.textContent = 'Geolocation is not supported by your browser.';
+                statusText.style.color = 'red';
+                return;
+            }
+
+            findBtn.textContent = 'Getting your location...';
+            findBtn.disabled = true;
+            statusText.textContent = 'Please allow location access in your browser.';
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    
+                    // ** BUG FIX: Corrected the Google Maps URL format **
+                    doctorsLink.href = `https://www.google.com/maps/search/doctors/@${latitude},${longitude},15z`;
+                    hospitalsLink.href = `https://www.google.com/maps/search/hospitals/@${latitude},${longitude},15z`;
+
+                    linksContainer.classList.remove('hidden');
+                    findBtn.textContent = 'Location Found!';
+                    statusText.textContent = 'Click the links below to open Google Maps.';
+                },
+                (error) => {
+                    statusText.textContent = 'Error: Unable to retrieve your location. Please ensure you have granted permission.';
+                    statusText.style.color = 'red';
+                    findBtn.textContent = 'Get My Location & Find Help';
+                    findBtn.disabled = false;
+                    console.error("Geolocation error:", error);
+                }
+            );
+        });
+    });
+</script>
+</body>
+</html>

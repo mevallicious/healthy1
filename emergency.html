@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff; --text-primary: #111827; --text-secondary: #4b5563;
+            --accent: #95C11E; /* Changed from blue to green */
+            --card-bg: rgba(255, 255, 255, 0.7); --border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #111827; --text-primary: #f9fafb; --text-secondary: #9ca3af;
+            --accent: #ACE022; /* Lighter green for dark mode */
+            --card-bg: rgba(31, 41, 55, 0.5); --border-color: rgba(255,255,255,0.1);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); transition: all 0.3s ease; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+        .glass-card { background-color: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-color); }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <header class="sticky top-0 z-50 glass-card">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-bold" style="color: var(--accent);">HealthyOne</a>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="chatbot.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">AI Assistant</a>
+                <a href="image_analysis.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Image Analysis</a>
+                <a href="dashboard.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Dashboard</a>
+                <a href="emergency.html" class="font-bold" style="color: var(--accent);">Emergency</a>
+                <div class="theme-switch-wrapper flex items-center">
+                    <span class="text-sm mr-2" style="color: var(--text-secondary);">☀️</span>
+                    <label class="theme-switch"><input type="checkbox" id="theme-toggle"><span class="slider round"></span></label>
+                    <span class="text-sm ml-2" style="color: var(--text-secondary);">🌙</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div data-aos="fade-up">
+                <h2 class="text-5xl font-extrabold text-red-500">🚨 Emergency Mode 🚨</h2>
+                <p class="mt-4 text-lg" style="color: var(--text-secondary);">
+                    Use these options only in a genuine medical emergency. Stay calm and follow the instructions of emergency personnel.
+                </p>
+            </div>
+
+            <div class="mt-12 space-y-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-card p-8 rounded-2xl text-center">
+                    <h3 class="text-2xl font-bold">Step 1: Call for Help</h3>
+                    <p class="mt-2 mb-6" style="color: var(--text-secondary);">This will immediately open your phone's dialer to call emergency services (e.g., 108 in India).</p>
+                    <a href="tel:108" class="inline-block bg-red-600 text-white px-12 py-5 rounded-full font-extrabold text-2xl animate-pulse hover:bg-red-700 transition-transform hover:scale-105">
+                        CALL AMBULANCE
+                    </a>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl text-center">
+                    <h3 class="text-2xl font-bold">Step 2: Notify an Emergency Contact</h3>
+                    <p class="mt-2 mb-6" style="color: var(--text-secondary);">This will find your current location and open your SMS app with a pre-filled message to send to a contact.</p>
+                    <button id="share-btn" class="bg-yellow-500 text-black px-8 py-4 rounded-full font-bold text-xl hover:bg-yellow-400 transition-transform hover:scale-105">
+                        Share Location via SMS
+                    </button>
+                    <p id="status-text" class="mt-4 text-sm font-semibold" style="color: var(--text-secondary);"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="text-center py-10" style="color: var(--text-secondary);">
+        <p>MHR</p>
+    </footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- THEME LOGIC ---
+        const themeToggle = document.getElementById('theme-toggle');
+        function setTheme(theme) { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); if(themeToggle) themeToggle.checked = theme === 'dark'; }
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light'));
+        if (themeToggle) themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
+
+        // --- AOS INIT ---
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // --- EMERGENCY LOGIC ---
+        const shareBtn = document.getElementById('share-btn');
+        const statusText = document.getElementById('status-text');
+
+        shareBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                statusText.textContent = 'Geolocation is not supported by your browser.';
+                return;
+            }
+
+            shareBtn.disabled = true;
+            shareBtn.textContent = 'Getting your location...';
+            statusText.textContent = 'Please grant location access when prompted.';
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    // ** BUG FIX: Corrected the Google Maps URL format **
+                    const mapLink = `https://www.google.com/maps/search/doctors/@${latitude},${longitude}`;
+                    const message = `EMERGENCY: I need help. My current location is: ${mapLink}`;
+                    
+                    const emergencyContact = prompt("Please enter your emergency contact's phone number:", "+91");
+
+                    if (emergencyContact) {
+                        // This opens the user's default SMS app with the message ready to send
+                        window.open(`sms:${emergencyContact}?body=${encodeURIComponent(message)}`);
+                        statusText.textContent = 'Your SMS app has been opened with your location details.';
+                    } else {
+                        statusText.textContent = 'Action cancelled. No message sent.';
+                    }
+
+                    shareBtn.disabled = false;
+                    shareBtn.textContent = 'Share Location via SMS';
+                },
+                (error) => {
+                    statusText.textContent = 'Error: Could not get your location. Please ensure location services are enabled and you have granted permission.';
+                    shareBtn.disabled = false;
+                    shareBtn.textContent = 'Share Location via SMS';
+                    console.error("Geolocation Error:", error.message);
+                }
+            );
+        });
+    });
+</script>
+</body>
+</html>

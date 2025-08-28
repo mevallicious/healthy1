@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Reports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --accent: #95C11E; /* Changed from blue to green */
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --border-color: rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg-color: #111827;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --accent: #ACE022; /* Slightly lighter green for dark mode accent */
+            --card-bg: rgba(31, 41, 55, 0.5);
+            --border-color: rgba(255,255,255,0.1);
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-primary); transition: all 0.3s ease; }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+        .glass-card { background-color: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-color); }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <header class="sticky top-0 z-50 glass-card">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="index.html" class="text-xl font-bold" style="color: var(--accent);">HealthyOne</a>
+            <div class="hidden md:flex items-center gap-6">
+                <a href="chatbot.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">AI Assistant/a>
+                <a href="image_analysis.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Image Analysis</a>
+                <a href="dashboard.html" class="font-semibold transition-colors hover:text-[var(--accent)]" style="color: var(--text-secondary);">Dashboard</a>
+                <div class="theme-switch-wrapper flex items-center">
+                    <span class="text-sm mr-2" style="color: var(--text-secondary);">☀️</span>
+                    <label class="theme-switch"><input type="checkbox" id="theme-toggle"><span class="slider round"></span></label>
+                    <span class="text-sm ml-2" style="color: var(--text-secondary);">🌙</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <div data-aos="fade-up">
+                <h2 class="text-4xl font-extrabold">AI-Powered Health Reports</h2>
+                <p class="mt-4 text-lg" style="color: var(--text-secondary);">
+                    Generate a clean, shareable PDF summary of your latest health data entered in the dashboard.
+                </p>
+            </div>
+
+            <div class="mt-12 glass-card p-8 rounded-2xl" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex flex-col items-center">
+                    <svg class="h-24 w-24 mb-6" style="color: var(--accent);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <p class="mb-8 text-center" style="color: var(--text-secondary);">
+                        Make sure you have saved at least one entry on the Health Dashboard. This tool will use your most recent vitals to create the report.
+                    </p>
+                    <button id="generate-btn" class="w-full max-w-sm text-white px-8 py-4 rounded-lg font-bold text-xl transition-colors duration-300" style="background-color: var(--accent);">
+                        Generate & Download PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="text-center py-10" style="color: var(--text-secondary);">
+        <p>MHR</p>
+    </footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- THEME LOGIC ---
+        const themeToggle = document.getElementById('theme-toggle');
+        function setTheme(theme) { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); if(themeToggle) themeToggle.checked = theme === 'dark'; }
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        setTheme(savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light'));
+        if (themeToggle) themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
+
+        // --- AOS INIT ---
+        AOS.init({ duration: 800, once: true, offset: 50 });
+
+        // --- PDF REPORT GENERATION LOGIC ---
+        const generateBtn = document.getElementById('generate-btn');
+
+        generateBtn.addEventListener('click', async () => {
+            const healthDataString = localStorage.getItem('healthData');
+            if (!healthDataString) {
+                alert('No health data found. Please visit the Health Dashboard and save at least one entry.');
+                return;
+            }
+
+            const healthData = JSON.parse(healthDataString);
+            if (!healthData.labels || healthData.labels.length === 0) {
+                alert('No health data entries found. Please save data on the Health Dashboard first.');
+                return;
+            }
+
+            // Get the most recent entry
+            const latestVitals = {
+                Date: healthData.labels.slice(-1)[0],
+                Blood_Pressure: healthData.bp.slice(-1)[0],
+                Blood_Sugar: healthData.sugar.slice(-1)[0],
+                Heart_Rate: healthData.heartRate.slice(-1)[0]
+            };
+
+            generateBtn.textContent = 'Generating...';
+            generateBtn.disabled = true;
+
+            try {
+                // This URL assumes your Flask backend is running on localhost:5000
+                // If your backend is elsewhere, you'll need to update this URL.
+                const response = await fetch('http://localhost:5000/generate_report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vitals: latestVitals })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob(); // Get the PDF file as a blob
+                    const url = window.URL.createObjectURL(blob);
+                    
+                    // Create a temporary link to trigger the download
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = 'health_report.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Clean up
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                } else {
+                    alert('Failed to generate report from the server. Please check the console.');
+                }
+            } catch (error) {
+                alert('Error connecting to the server. Please ensure it is running.');
+                console.error("Report generation error:", error);
+            } finally {
+                generateBtn.textContent = 'Generate & Download PDF';
+                generateBtn.disabled = false;
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,713 @@
+/* =================================
+   BASE & DESKTOP STYLES (Existing)
+   ================================= */
+   * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif; /* A modern font choice */
+    color: #fff;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden; /* Prevent horizontal scroll */
+}
+
+*::selection {
+    background: #fff;
+    color: #95C11E;
+}
+
+body::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+    background-color: black;
+}
+
+body::-webkit-scrollbar-thumb {
+    border-radius: 50px;
+    background-color: #95C11E;
+}
+
+#nav {
+    height: 120px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 100px;
+    gap: 32px;
+    justify-content: flex-start;
+    position: fixed;
+    z-index: 99;
+    transition: height 0.3s ease;
+}
+
+#nav img {
+    height: 70px;
+    transition: height 0.3s ease;
+}
+
+#nav a {
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+#nav a:hover {
+    color: #95C11E;
+}
+
+#nav .signup-button {
+    background-color: #8db819c7;
+    color: #fff;
+    border: 1.5px solid #95C11E;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-weight: 500;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all ease 0.3s;
+    margin-left: auto; /* Pushes button to the far right */
+    text-decoration: none;
+    display: inline-block;
+}
+
+#nav .signup-button:hover {
+    background-color: #95C11E;
+    color: #000;
+}
+
+#cursor {
+    height: 20px;
+    width: 20px;
+    background-color: #95C11E;
+    border-radius: 50%;
+    position: fixed;
+    z-index: 999; /* Ensure it's above everything */
+    pointer-events: none; /* Allows clicking through it */
+    mix-blend-mode: difference;
+}
+
+#cursor-blur {
+    height: 500px;
+    width: 500px;
+    background-color: #96c11e4f;
+    border-radius: 50%;
+    position: fixed;
+    filter: blur(80px); /* Increased blur */
+    z-index: 9;
+    pointer-events: none;
+}
+
+video {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    z-index: -1;
+    position: fixed;
+}
+
+.main {
+    position: relative;
+    background-color: rgba(0, 0, 0, 0.37);
+}
+
+#page1 {
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    z-index: 10;
+    padding: 0 20px;
+}
+
+#page1 h1 {
+    font-size: 90px;
+    font-weight: 900;
+    position: relative;
+}
+
+#page1 h1::before {
+    content: "LEARN. CARE. LIVE.";
+    position: absolute;
+    color: black;
+    top: -4px;
+    left: -5px;
+    -webkit-text-stroke: 2px #95C11E;
+    z-index: -1;
+}
+
+#page1 h2 {
+    font-size: 27px;
+    font-weight: 700;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+#page1 p {
+    font-size: 17px;
+    font-weight: 500;
+    width: 40%;
+}
+
+#page1 #arrow {
+    height: 150px;
+    width: 150px;
+    position: absolute;
+    display: flex;
+    left: 5%; /* Adjusted for better positioning */
+    bottom: 5%;
+    border: 2px solid #95C11E;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    transition: all ease 0.5s;
+}
+
+#page1 #arrow i {
+    font-size: 50px;
+    font-weight: 100;
+}
+
+#page1 #arrow:hover {
+    scale: 0.5;
+    background-color: #95C11E;
+}
+
+#page2 {
+    min-height: 100vh;
+    width: 100%;
+    z-index: 10;
+}
+
+#scroller {
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    position: relative;
+    z-index: 10;
+}
+
+#scroller::-webkit-scrollbar {
+    display: none;
+}
+
+#scroller-in {
+    display: inline-block;
+    white-space: nowrap;
+    animation-name: scroll;
+    animation-duration: 25s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+#scroller h4 {
+    display: inline-block;
+    font-size: 110px;
+    font-weight: 900;
+    margin-right: 20px;
+    color: transparent;
+    transition: all linear 0.4s;
+    -webkit-text-stroke: 2px #95C11E;
+}
+
+#scroller h4:hover {
+    color: #95C11E;
+}
+
+@keyframes scroll {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-100%);
+    }
+}
+
+#about-us {
+    margin-top: 100px;
+    height: auto; /* Changed for flexibility */
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: relative;
+    z-index: 10;
+    padding: 0 50px;
+    gap: 30px;
+}
+
+#about-us img {
+    height: 180px;
+    width: 180px;
+    border-radius: 20px;
+    object-fit: cover;
+}
+
+#about-us-in {
+    width: 50%;
+    text-align: center;
+}
+
+#about-us-in h3 {
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+#about-us-in p {
+    font-size: 20px;
+    line-height: 26px;
+}
+
+#card-container {
+    height: auto; /* Changed for flexibility */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 70px;
+    position: relative;
+    z-index: 10;
+    padding: 100px 50px;
+}
+
+.card {
+    height: 500px; /* Fixed height for consistency */
+    width: 30%;
+    border-radius: 20px;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    position: relative;
+    transition: all ease 0.6s;
+}
+
+#card1 {
+    background-image: url(https://eiwgew27fhz.exactdn.com/wp-content/uploads/2023/02/home-toptracer-1024x682.jpg?strip=all&lossy=1&sharp=1&ssl=1);
+}
+
+#card2 {
+    background-image: url(https://eiwgew27fhz.exactdn.com/wp-content/uploads/2023/02/hero-4-1024x1024.jpg?strip=all&lossy=1&sharp=1&ssl=1);
+}
+
+#card3 {
+    background-image: url(https://eiwgew27fhz.exactdn.com/wp-content/uploads/2023/02/home-lessons-1024x682.jpg?strip=all&lossy=1&sharp=1&ssl=1);
+}
+
+.card #overlay {
+    height: 100%;
+    width: 100%;
+    background-color: #95C11E;
+    padding: 30px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all ease 0.6s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card #overlay h4 {
+    font-size: 35px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: black;
+    margin-bottom: 20px;
+}
+
+.card #overlay p {
+    color: black;
+    font-size: 16px;
+}
+
+.card:hover #overlay {
+    opacity: 1;
+}
+
+.card:hover {
+    transform: rotate3d(-1, 1, 0, 10deg);
+}
+
+#green-div {
+    height: 30vh;
+    background: linear-gradient(to left bottom, #119F3A, #ACE022);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#green-div h4 {
+    width: 50%;
+    color: black;
+    text-align: center;
+    font-size: 27px;
+    line-height: 40px;
+    text-transform: uppercase;
+}
+
+#green-div img {
+    height: 100%;
+    object-fit: cover;
+    width: 12%;
+}
+
+#page-3 {
+    height: 100vh;
+    width: 100%;
+    background-color: #000;
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+}
+
+#page-3 > p {
+    text-align: center;
+    width: 55%;
+    font-size: 30px;
+    text-transform: uppercase;
+    line-height: 40px;
+    font-weight: 700;
+}
+
+#page-3 img {
+    position: absolute;
+    height: 40px;
+}
+
+#page-3 #colon1 {
+    top: 20%;
+    left: 15%;
+}
+
+#page-3 #colon2 {
+    bottom: 20%;
+    right: 15%;
+}
+
+#page-4 {
+    height: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column; /* Changed for centering h1 */
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 100px 20px;
+    position: relative;
+}
+
+#page-4 h1 {
+    font-size: 74px;
+    position: absolute;
+    top: 5%; /* Adjusted position */
+    font-weight: 900;
+    -webkit-text-stroke: 2px #fff;
+    color: #000;
+    z-index: 11;
+}
+
+.elem-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    width: 100%;
+    margin-top: 100px;
+}
+
+.elem {
+    height: 250px;
+    width: 30%;
+    overflow: hidden;
+    border-radius: 20px;
+    position: relative;
+}
+
+.elem h2 {
+    color: #000;
+    text-transform: uppercase;
+    position: absolute;
+    z-index: 10;
+    height: 100%;
+    width: 100%;
+    font-weight: 800;
+    background-color: #95C11E;
+    display: flex;
+    transition: all ease 0.5s;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.elem img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: all ease 0.5s;
+    scale: 1.1;
+}
+
+.elem:hover h2 {
+    background-color: transparent;
+    color: #fff;
+}
+
+.elem:hover img {
+    scale: 1;
+}
+
+#footer {
+    height: auto;
+    width: 100%;
+    background: linear-gradient(to left, #119F3A, #ACE022);
+    position: relative;
+    display: flex;
+    align-items: flex-start; /* Changed for better alignment */
+    justify-content: center;
+    gap: 140px;
+    padding: 100px 75px;
+}
+
+#footer > img {
+    position: absolute;
+    left: 0;
+    height: 100%;
+    z-index: 0;
+}
+
+#f1 img {
+    height: 100px;
+}
+
+#f1, #f2, #f3, #f4 {
+    width: fit-content;
+    position: relative;
+    z-index: 99;
+}
+
+#f2 h3, #f3 h3 {
+     margin-bottom: 8px;
+}
+
+
+#f2 a, #f3 a {
+    font-size: 15px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: #000;
+    font-weight: 900;
+    text-decoration: none;
+}
+
+#f4 h4 {
+    font-size: 14px; /* Increased for readability */
+    width: 100%; /* Changed */
+    text-transform: uppercase;
+    color: #000;
+    font-weight: 600;
+    line-height: 20px;
+    margin-bottom: 8px;
+}
+
+#f4 h3 {
+    color: #000;
+}
+
+
+/* =================================
+   TABLET RESPONSIVENESS (<= 1024px)
+   ================================= */
+@media (max-width: 1024px) {
+    #nav {
+        padding: 0 40px;
+        gap: 20px;
+    }
+
+    #page1 h1 {
+        font-size: 70px;
+    }
+
+    #page1 p {
+        width: 60%;
+    }
+
+    #about-us {
+        flex-direction: column;
+        padding: 0 40px;
+        text-align: center;
+    }
+
+    #about-us-in {
+        width: 80%;
+    }
+
+    #card-container {
+        gap: 30px;
+        flex-direction: column; /* Stack cards vertically */
+    }
+
+    .card {
+        width: 80%;
+        height: 400px;
+    }
+    
+    .elem-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .elem {
+        width: 80%;
+    }
+
+    #footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        padding: 60px 40px;
+        text-align: center;
+    }
+
+    #f4 h4 {
+        width: 100%;
+    }
+}
+
+/* =================================
+   MOBILE RESPONSIVENESS (<= 768px)
+   ================================= */
+@media (max-width: 768px) {
+    #nav {
+        padding: 0 20px;
+        height: 100px;
+        gap: 10px;
+        justify-content: space-between; /* Space out items */
+    }
+
+    #nav img {
+        height: 50px;
+    }
+    
+    /* Hide text links and show a menu icon if needed, or reduce font size */
+    #nav h4 {
+        display: none; /* Hides text links on mobile */
+    }
+    
+    #nav .signup-button {
+         padding: 8px 16px;
+         font-size: 14px;
+         margin-left: 0; /* Reset margin */
+    }
+
+    #cursor, #cursor-blur {
+        display: none; /* Hide custom cursor on touch devices */
+    }
+
+    #page1 {
+        padding: 0 15px;
+    }
+
+    #page1 h1 {
+        font-size: 42px; /* Smaller font for mobile */
+    }
+
+    #page1 h2 {
+        font-size: 20px;
+    }
+
+    #page1 p {
+        width: 90%; /* Use more width on small screens */
+        font-size: 15px;
+    }
+    
+    #page1 #arrow {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 5%;
+        height: 100px;
+        width: 100px;
+    }
+
+    #scroller h4 {
+        font-size: 60px;
+    }
+
+    #about-us-in {
+        width: 100%;
+    }
+
+    #about-us-in h3 {
+        font-size: 30px;
+    }
+
+    #about-us-in p {
+        font-size: 16px;
+    }
+
+    .card {
+        width: 90%;
+        height: 350px;
+    }
+
+    #green-div {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+        height: auto;
+    }
+
+    #green-div h4 {
+        width: 90%;
+        font-size: 20px;
+        line-height: 30px;
+    }
+    
+    #green-div img {
+       display: none; /* Hide decorative images on mobile */
+    }
+
+    #page-3 > p {
+        width: 90%;
+        font-size: 20px;
+    }
+    
+    #page-3 #colon1, #page-3 #colon2 {
+        display: none; /* Hide decorative colons */
+    }
+    
+    #page-4 h1 {
+        font-size: 36px;
+        position: relative; /* Make it part of the flow */
+        margin-bottom: 40px;
+        top: 0;
+    }
+    
+    .elem-container {
+        margin-top: 0;
+    }
+
+    .elem {
+        width: 90%;
+    }
+    
+    #footer {
+        gap: 30px;
+        padding: 50px 20px;
+    }
+    
+    #f2, #f3, #f4 {
+        width: 100%;
+    }
+    
+    #f2 a, #f3 a, #f4 h3, #f4 h4 {
+        font-size: 14px;
+        white-space: normal;
+    }
+}
